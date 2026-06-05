@@ -1,0 +1,1446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7efe7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Gentle Days">
+  <title>Gentle Days Journal</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff8f2;
+      --bg-2: #edf5ef;
+      --surface: #ffffff;
+      --surface-soft: #fffaf4;
+      --ink: #253044;
+      --muted: #657083;
+      --line: #eadfd3;
+      --sage: #71855c;
+      --sage-soft: #e9f0df;
+      --peach: #df907d;
+      --peach-soft: #fbe7dd;
+      --lavender: #8a78aa;
+      --lavender-soft: #f0ebf8;
+      --blue: #5d8196;
+      --blue-soft: #e7f1f4;
+      --shadow: 0 16px 42px rgba(73, 54, 35, 0.1);
+      --radius: 8px;
+      --tap: 48px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+      font-family: ui-rounded, "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+      letter-spacing: 0;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(233, 240, 223, 0.9), transparent 34rem),
+        linear-gradient(135deg, #fff8f2 0%, #fffdf8 47%, #eef6f2 100%);
+      font-size: 18px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    textarea,
+    input {
+      font: inherit;
+    }
+
+    button {
+      min-height: var(--tap);
+      border: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(93, 129, 150, 0.35);
+      outline-offset: 3px;
+    }
+
+    .app-shell {
+      width: min(100%, 860px);
+      margin: 0 auto;
+      padding: 18px 16px calc(104px + env(safe-area-inset-bottom));
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 24px 18px 18px;
+      margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid rgba(234, 223, 211, 0.86);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero h1 {
+      max-width: 13ch;
+      margin: 10px 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      line-height: 1.08;
+      font-weight: 700;
+      color: #2c3448;
+    }
+
+    .hero p {
+      max-width: 34rem;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .botanical {
+      position: absolute;
+      top: 12px;
+      right: -18px;
+      width: 168px;
+      max-width: 44%;
+      height: auto;
+      z-index: -1;
+      opacity: 0.9;
+    }
+
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      padding: 8px 13px;
+      color: #536647;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(73, 54, 35, 0.08);
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .soft-button,
+    .nav-button,
+    .clear-score,
+    .history-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(73, 54, 35, 0.07);
+      font-weight: 750;
+    }
+
+    .soft-button {
+      padding: 10px 12px;
+      font-size: 0.96rem;
+    }
+
+    .soft-button.primary {
+      color: #273321;
+      background: linear-gradient(180deg, #f3f8ea, #e3efdc);
+      border-color: #cfdfc6;
+    }
+
+    .soft-button svg,
+    .date-pill svg,
+    .nav-button svg {
+      flex: 0 0 auto;
+    }
+
+    .save-status {
+      min-height: 28px;
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .entry-card,
+    .panel,
+    .history-detail,
+    .chart-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 34px rgba(73, 54, 35, 0.08);
+    }
+
+    .entry-card {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .entry-card.peach {
+      border-color: #f0d3c7;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(255, 250, 246, 0.95));
+    }
+
+    .entry-card.sage {
+      border-color: #d7e3cd;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(248, 252, 246, 0.95));
+    }
+
+    .entry-card.lavender {
+      border-color: #e0d7ef;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(250, 248, 255, 0.95));
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.28rem;
+      line-height: 1.2;
+    }
+
+    .tiny-note {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .warm-note {
+      margin: 0 0 12px;
+      padding: 12px;
+      color: #5b4a35;
+      background: #fff4ea;
+      border: 1px solid #eed8c8;
+      border-radius: var(--radius);
+      font-size: 0.98rem;
+    }
+
+    .icon-bubble {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border-radius: 999px;
+      color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .peach .icon-bubble {
+      color: var(--peach);
+      background: var(--peach-soft);
+    }
+
+    .lavender .icon-bubble {
+      color: var(--lavender);
+      background: var(--lavender-soft);
+    }
+
+    .blue-bubble {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .rating-help {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .score-button {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 52px;
+      color: var(--ink);
+      background: #fffdf9;
+      border: 1px solid #e6d8ca;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .score-button[aria-pressed="true"] {
+      color: #ffffff;
+      background: var(--peach);
+      border-color: var(--peach);
+      box-shadow: 0 8px 20px rgba(223, 144, 125, 0.24);
+    }
+
+    .sage .score-button[aria-pressed="true"] {
+      background: var(--sage);
+      border-color: var(--sage);
+      box-shadow: 0 8px 20px rgba(113, 133, 92, 0.24);
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .clear-score {
+      min-height: 40px;
+      padding: 7px 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.9rem;
+      box-shadow: none;
+    }
+
+    label.prompt-label {
+      display: block;
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.23rem;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 132px;
+      resize: vertical;
+      padding: 14px;
+      color: var(--ink);
+      background: #fffdf9;
+      border: 1px solid #e8dbcf;
+      border-radius: var(--radius);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder {
+      color: #8a8f9b;
+    }
+
+    .panel {
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel h2,
+    .chart-card h2 {
+      margin: 0 0 8px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      line-height: 1.14;
+    }
+
+    .panel p,
+    .chart-card p {
+      margin: 0 0 14px;
+      color: var(--muted);
+    }
+
+    .history-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .history-item {
+      width: 100%;
+      min-height: 74px;
+      justify-content: flex-start;
+      padding: 12px 14px;
+      text-align: left;
+      border-radius: var(--radius);
+    }
+
+    .history-item.active {
+      border-color: #c7d7bd;
+      background: #f4faef;
+    }
+
+    .history-copy {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .history-date {
+      font-weight: 850;
+    }
+
+    .history-snippet {
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-detail {
+      padding: 18px;
+      margin-top: 14px;
+    }
+
+    .history-detail h3 {
+      margin: 0 0 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+    }
+
+    .read-row {
+      padding: 14px 0;
+      border-top: 1px solid #efe5db;
+    }
+
+    .read-row:first-of-type {
+      border-top: 0;
+    }
+
+    .read-label {
+      margin: 0 0 4px;
+      color: #4e5c46;
+      font-size: 0.92rem;
+      font-weight: 850;
+      text-transform: none;
+    }
+
+    .read-value {
+      margin: 0;
+      color: var(--ink);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      color: #8a8f9b;
+      font-style: italic;
+    }
+
+    .chart-card {
+      padding: 18px;
+    }
+
+    .chart-wrap {
+      overflow-x: auto;
+      padding: 8px 0 2px;
+    }
+
+    .chart-wrap svg {
+      display: block;
+      width: 100%;
+      min-width: 320px;
+      height: auto;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .legend i {
+      width: 22px;
+      height: 4px;
+      border-radius: 999px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: min(100%, 860px);
+      margin: 0 auto;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255, 253, 249, 0.93);
+      border-top: 1px solid rgba(234, 223, 211, 0.9);
+      box-shadow: 0 -12px 38px rgba(73, 54, 35, 0.1);
+      backdrop-filter: blur(12px);
+    }
+
+    .nav-button {
+      flex-direction: column;
+      gap: 3px;
+      min-height: 62px;
+      padding: 8px 5px;
+      color: #596173;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      font-size: 0.9rem;
+    }
+
+    .nav-button.active {
+      color: #526743;
+      background: #edf5e8;
+      border-color: #dce9d2;
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: calc(96px + env(safe-area-inset-bottom));
+      left: 16px;
+      z-index: 20;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      color: #2c3448;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (min-width: 720px) {
+      .app-shell {
+        padding-top: 28px;
+      }
+
+      .hero {
+        padding: 32px;
+      }
+
+      .hero h1 {
+        font-size: 2.65rem;
+      }
+
+      .actions {
+        grid-template-columns: repeat(2, minmax(220px, 280px));
+      }
+
+      .rating-grid {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+
+      .entry-card,
+      .panel,
+      .chart-card {
+        padding: 24px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+        animation-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero" aria-labelledby="welcomeLine">
+      <svg class="botanical" viewBox="0 0 220 220" aria-hidden="true">
+        <path d="M126 198C117 151 123 100 165 45" fill="none" stroke="#7f906a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M162 57c-16-13-28-18-46-17 9 18 22 26 42 24" fill="#e9f0df" stroke="#7f906a" stroke-width="2"/>
+        <path d="M147 93c-19-7-31-8-47-2 13 14 27 18 45 9" fill="#f6eadf" stroke="#df907d" stroke-width="2"/>
+        <path d="M154 132c-16-9-30-12-45-8 10 15 24 21 43 15" fill="#e9f0df" stroke="#7f906a" stroke-width="2"/>
+        <path d="M132 169c-17-8-28-9-43-3 11 13 25 17 40 10" fill="#eef6f2" stroke="#7f906a" stroke-width="2"/>
+        <path d="M175 41c10 12 18 23 16 39-15-3-27-11-35-26 6-6 12-10 19-13Z" fill="#fbe7dd" stroke="#df907d" stroke-width="2"/>
+        <path d="M66 152c17-24 34-42 58-56" fill="none" stroke="#8a78aa" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M77 143c-11-6-21-8-32-5 8 11 18 16 31 13" fill="#f0ebf8" stroke="#8a78aa" stroke-width="2"/>
+        <circle cx="56" cy="72" r="5" fill="#f2cf88" opacity="0.7"/>
+        <path d="M41 105c9-13 21-13 30 0-9 13-21 13-30 0Z" fill="#f9d9ca" opacity="0.9"/>
+      </svg>
+
+      <div class="date-pill" aria-live="polite">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 3v4M16 3v4M4 10h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span id="todayLabel">Today</span>
+      </div>
+
+      <h1 id="welcomeLine">Welcome, beautiful soul.</h1>
+      <p>Nothing has to be perfect here. Write as much or as little as feels okay today.</p>
+
+      <div class="actions" aria-label="Journal backup actions">
+        <button class="soft-button primary" id="backupButton" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          Back up my journal
+        </button>
+        <button class="soft-button" id="importButton" type="button">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21V9m0 0 4 4m-4-4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 8V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          Import
+        </button>
+        <input class="sr-only" id="importFile" type="file" accept="application/json,.json">
+      </div>
+      <div class="save-status" id="saveStatus" role="status" aria-live="polite">Opening your journal...</div>
+    </header>
+
+    <main>
+      <section class="view active" id="todayView" aria-labelledby="todayViewTitle">
+        <h2 class="sr-only" id="todayViewTitle">Today&apos;s journal entry</h2>
+        <form id="journalForm" autocomplete="off">
+          <section class="entry-card peach" aria-labelledby="physicalTitle">
+            <h3 class="section-title" id="physicalTitle">
+              <span class="icon-bubble" aria-hidden="true">
+                <svg width="25" height="25" viewBox="0 0 24 24">
+                  <path d="M12 20s-7-4.6-9-9.2C1.8 8 3.7 5 6.7 5c1.8 0 3.3 1 4.1 2.3C11.6 6 13.1 5 14.9 5c3 0 4.9 3 3.7 5.8C16.6 15.4 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              Physical feeling today
+            </h3>
+            <p class="rating-help"><span>1 = very hard</span><span>10 = feeling my best</span></p>
+            <div class="rating-grid" data-rating="physical" role="group" aria-label="Physical feeling today from 1 to 10"></div>
+            <div class="score-row"><button class="clear-score" type="button" data-clear="physical">Clear score</button></div>
+          </section>
+
+          <section class="entry-card sage" aria-labelledby="spiritTitle">
+            <h3 class="section-title" id="spiritTitle">
+              <span class="icon-bubble" aria-hidden="true">
+                <svg width="25" height="25" viewBox="0 0 24 24">
+                  <path d="M5 19c8-1 13-6 14-14-8 1-13 6-14 14Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M8 16c3-3 6-5 10-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              Emotional / spirit feeling today
+            </h3>
+            <p class="rating-help"><span>1 = very low</span><span>10 = full of light</span></p>
+            <div class="rating-grid" data-rating="spirit" role="group" aria-label="Emotional or spirit feeling today from 1 to 10"></div>
+            <div class="score-row"><button class="clear-score" type="button" data-clear="spirit">Clear score</button></div>
+          </section>
+
+          <section class="entry-card" aria-labelledby="highlightLabel">
+            <label class="prompt-label" id="highlightLabel" for="highlight">Best moment or highlight of the day</label>
+            <textarea id="highlight" name="highlight" placeholder="A bright spot, a sweet moment, or anything that felt good..."></textarea>
+          </section>
+
+          <section class="entry-card" aria-labelledby="challengeLabel">
+            <label class="prompt-label" id="challengeLabel" for="challenge">Most frustrating or challenging moment of the day</label>
+            <textarea id="challenge" name="challenge" placeholder="Anything hard can live here without needing to be fixed right now..."></textarea>
+          </section>
+
+          <section class="entry-card lavender" aria-labelledby="emotionsLabel">
+            <label class="prompt-label" id="emotionsLabel" for="emotions">Emotions that came up today</label>
+            <p class="warm-note">Hard feelings are welcome here too. You do not have to push them away to be brave.</p>
+            <textarea id="emotions" name="emotions" placeholder="Sad, mad, scared, hopeful, grateful, tired - whatever showed up..."></textarea>
+          </section>
+
+          <section class="entry-card" aria-labelledby="messagesLabel">
+            <label class="prompt-label" id="messagesLabel" for="messages">Loving, kind, funny, or noteworthy messages you received today</label>
+            <textarea id="messages" name="messages" placeholder="Texts, calls, notes, jokes, or little reminders from people..."></textarea>
+          </section>
+
+          <section class="entry-card" aria-labelledby="kindActsLabel">
+            <label class="prompt-label" id="kindActsLabel" for="kindActs">Kind acts or thoughtful things people did for you today</label>
+            <textarea id="kindActs" name="kindActs" placeholder="Meals, rides, visits, help, check-ins, or any tenderness..."></textarea>
+          </section>
+
+          <section class="entry-card" aria-labelledby="accomplishmentLabel">
+            <label class="prompt-label" id="accomplishmentLabel" for="accomplishment">Your biggest accomplishment of the day</label>
+            <textarea id="accomplishment" name="accomplishment" placeholder="Tiny counts. Rest counts. Getting through counts."></textarea>
+          </section>
+
+          <section class="entry-card" aria-labelledby="goalsLabel">
+            <label class="prompt-label" id="goalsLabel" for="goals">Goals for tomorrow</label>
+            <textarea id="goals" name="goals" placeholder="Only what would feel kind and possible..."></textarea>
+          </section>
+
+          <section class="entry-card" aria-labelledby="mottoLabel">
+            <label class="prompt-label" id="mottoLabel" for="motto">A motto or quote for the day</label>
+            <textarea id="motto" name="motto" placeholder="A few words to carry with you..."></textarea>
+          </section>
+
+          <section class="entry-card sage" aria-labelledby="gratitudeLabel">
+            <label class="prompt-label" id="gratitudeLabel" for="gratitude">Gratitude: things she is grateful for in this moment</label>
+            <textarea id="gratitude" name="gratitude" placeholder="People, comforts, small joys, a good blanket, one easier breath..."></textarea>
+          </section>
+        </form>
+      </section>
+
+      <section class="view" id="historyView" aria-labelledby="historyTitle">
+        <div class="panel">
+          <h2 id="historyTitle">Past days</h2>
+          <p>Only days with something saved appear here. Missed days stay quiet and neutral.</p>
+          <div class="history-list" id="historyList"></div>
+          <div class="history-detail" id="historyDetail" hidden></div>
+        </div>
+      </section>
+
+      <section class="view" id="trendsView" aria-labelledby="trendsTitle">
+        <div class="chart-card">
+          <h2 id="trendsTitle">Gentle view over time</h2>
+          <p>This is just a soft way to notice good stretches and tender days. It is not a grade.</p>
+          <div class="chart-wrap" id="chartWrap"></div>
+          <div class="legend" aria-label="Chart legend">
+            <span><i style="background:#df907d"></i>Physical</span>
+            <span><i style="background:#71855c"></i>Spirit</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-button active" type="button" data-view="todayView">
+      <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      </svg>
+      Today
+    </button>
+    <button class="nav-button" type="button" data-view="historyView">
+      <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H20v17H8.5A3.5 3.5 0 0 0 5 22V5.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M5 18.5A3.5 3.5 0 0 1 8.5 15H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      History
+    </button>
+    <button class="nav-button" type="button" data-view="trendsView">
+      <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 19h16M5 16l4-5 4 3 5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Trends
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    // All journal entries live in IndexedDB. The small meta store keeps app
+    // housekeeping, such as when the weekly backup last ran.
+    const DB_NAME = "gentle-days-journal";
+    const DB_VERSION = 1;
+    const ENTRY_STORE = "entries";
+    const META_STORE = "meta";
+    const AUTO_BACKUP_MS = 6.5 * 24 * 60 * 60 * 1000;
+
+    const textFields = [
+      "highlight",
+      "challenge",
+      "emotions",
+      "messages",
+      "kindActs",
+      "accomplishment",
+      "goals",
+      "motto",
+      "gratitude"
+    ];
+
+    const readLabels = {
+      physical: "Physical feeling today",
+      spirit: "Emotional / spirit feeling today",
+      highlight: "Best moment or highlight of the day",
+      challenge: "Most frustrating or challenging moment of the day",
+      emotions: "Emotions that came up today",
+      messages: "Loving, kind, funny, or noteworthy messages you received today",
+      kindActs: "Kind acts or thoughtful things people did for you today",
+      accomplishment: "Your biggest accomplishment of the day",
+      goals: "Goals for tomorrow",
+      motto: "A motto or quote for the day",
+      gratitude: "Gratitude: things she is grateful for in this moment"
+    };
+
+    const welcomeLines = [
+      "Welcome, beautiful soul.",
+      "Today can be soft.",
+      "You are held in love.",
+      "A little at a time.",
+      "Rest is allowed here.",
+      "Your words matter.",
+      "This space is gentle.",
+      "Come exactly as you are."
+    ];
+
+    let db;
+    let todayDate = localDateString();
+    let currentEntry = blankEntry(todayDate);
+    let allEntries = [];
+    let selectedHistoryDate = "";
+    let toastTimer = 0;
+
+    const form = document.getElementById("journalForm");
+    const saveStatus = document.getElementById("saveStatus");
+    const todayLabel = document.getElementById("todayLabel");
+    const welcomeLine = document.getElementById("welcomeLine");
+    const historyList = document.getElementById("historyList");
+    const historyDetail = document.getElementById("historyDetail");
+    const chartWrap = document.getElementById("chartWrap");
+    const toast = document.getElementById("toast");
+
+    document.addEventListener("DOMContentLoaded", init);
+
+    async function init() {
+      buildRatingControls();
+      setHeaderForToday();
+      wireEvents();
+
+      try {
+        db = await openDatabase();
+        currentEntry = await getEntry(todayDate) || blankEntry(todayDate);
+        hydrateForm(currentEntry);
+        await refreshAllViews();
+        saveStatus.textContent = "Ready. Every change saves on this device.";
+        registerServiceWorker();
+        maybeRunWeeklyBackup();
+      } catch (error) {
+        console.error(error);
+        saveStatus.textContent = "The journal could not open storage on this device. Please try refreshing.";
+        showToast("Storage did not open. Refreshing Safari may help.");
+      }
+    }
+
+    function buildRatingControls() {
+      document.querySelectorAll("[data-rating]").forEach((group) => {
+        const field = group.dataset.rating;
+        group.innerHTML = "";
+        for (let score = 1; score <= 10; score += 1) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "score-button";
+          button.dataset.score = String(score);
+          button.dataset.field = field;
+          button.setAttribute("aria-pressed", "false");
+          button.setAttribute("aria-label", `${readLabels[field]} ${score} out of 10`);
+          button.textContent = String(score);
+          group.appendChild(button);
+        }
+      });
+    }
+
+    function wireEvents() {
+      form.addEventListener("input", (event) => {
+        if (event.target.matches("textarea")) {
+          autosize(event.target);
+          persistCurrentEntry();
+        }
+      });
+
+      form.addEventListener("click", (event) => {
+        const scoreButton = event.target.closest("[data-score]");
+        const clearButton = event.target.closest("[data-clear]");
+
+        if (scoreButton) {
+          currentEntry[scoreButton.dataset.field] = Number(scoreButton.dataset.score);
+          updateRatingButtons(scoreButton.dataset.field);
+          persistCurrentEntry();
+        }
+
+        if (clearButton) {
+          currentEntry[clearButton.dataset.clear] = null;
+          updateRatingButtons(clearButton.dataset.clear);
+          persistCurrentEntry();
+        }
+      });
+
+      document.querySelectorAll("[data-view]").forEach((button) => {
+        button.addEventListener("click", () => showView(button.dataset.view));
+      });
+
+      document.getElementById("backupButton").addEventListener("click", () => {
+        exportAllEntries({ automatic: false });
+      });
+
+      document.getElementById("importButton").addEventListener("click", () => {
+        document.getElementById("importFile").click();
+      });
+
+      document.getElementById("importFile").addEventListener("change", async (event) => {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = "";
+        if (file) {
+          await importBackupFile(file);
+        }
+      });
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach((view) => {
+        view.classList.toggle("active", view.id === viewId);
+      });
+      document.querySelectorAll(".nav-button").forEach((button) => {
+        button.classList.toggle("active", button.dataset.view === viewId);
+      });
+      if (viewId === "historyView") {
+        renderHistory();
+      }
+      if (viewId === "trendsView") {
+        renderChart();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function persistCurrentEntry() {
+      if (!db) return;
+      const collected = collectFormEntry();
+      currentEntry = {
+        ...currentEntry,
+        ...collected,
+        date: todayDate,
+        updatedAt: new Date().toISOString(),
+        createdAt: currentEntry.createdAt || new Date().toISOString()
+      };
+
+      saveStatus.textContent = "Saving...";
+      try {
+        await putEntry(currentEntry);
+        await refreshAllViews();
+        saveStatus.textContent = `Saved ${timeOnly(new Date())}`;
+      } catch (error) {
+        console.error(error);
+        saveStatus.textContent = "This change did not save yet. Please keep the app open and try again.";
+      }
+    }
+
+    function collectFormEntry() {
+      const entry = blankEntry(todayDate);
+      entry.physical = normalizeScore(currentEntry.physical);
+      entry.spirit = normalizeScore(currentEntry.spirit);
+      textFields.forEach((field) => {
+        entry[field] = document.getElementById(field).value;
+      });
+      return entry;
+    }
+
+    function hydrateForm(entry) {
+      currentEntry = { ...blankEntry(todayDate), ...entry, date: todayDate };
+      textFields.forEach((field) => {
+        const textarea = document.getElementById(field);
+        textarea.value = currentEntry[field] || "";
+        autosize(textarea);
+      });
+      updateRatingButtons("physical");
+      updateRatingButtons("spirit");
+    }
+
+    function updateRatingButtons(field) {
+      document.querySelectorAll(`[data-field="${field}"]`).forEach((button) => {
+        button.setAttribute("aria-pressed", String(Number(button.dataset.score) === currentEntry[field]));
+      });
+    }
+
+    function autosize(textarea) {
+      textarea.style.height = "auto";
+      textarea.style.height = `${Math.max(textarea.scrollHeight, 132)}px`;
+    }
+
+    async function refreshAllViews() {
+      allEntries = (await getAllEntries()).filter(hasAnyContent).sort((a, b) => a.date.localeCompare(b.date));
+      renderHistory();
+      renderChart();
+    }
+
+    function renderHistory() {
+      const pastEntries = allEntries.filter((entry) => entry.date !== todayDate).sort((a, b) => b.date.localeCompare(a.date));
+
+      if (pastEntries.length === 0) {
+        historyList.innerHTML = `<p class="empty">Past days will appear here after there is something saved. Skipped days do not need an explanation.</p>`;
+        historyDetail.hidden = true;
+        return;
+      }
+
+      historyList.innerHTML = pastEntries.map((entry) => {
+        const active = entry.date === selectedHistoryDate ? " active" : "";
+        const scoreBits = [
+          entry.physical ? `Body ${entry.physical}/10` : "",
+          entry.spirit ? `Spirit ${entry.spirit}/10` : ""
+        ].filter(Boolean).join(" - ");
+        const snippet = firstFilledText(entry) || "A saved journal day";
+        return `
+          <button class="history-item${active}" type="button" data-history-date="${escapeHTML(entry.date)}">
+            <span class="icon-bubble blue-bubble" aria-hidden="true">
+              <svg width="23" height="23" viewBox="0 0 24 24">
+                <path d="M12 21s-7-4.5-7-10a7 7 0 1 1 14 0c0 5.5-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="M9 11.5h6M12 8.5v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="history-copy">
+              <span class="history-date">${formatLongDate(entry.date)}</span>
+              <span class="history-snippet">${escapeHTML(scoreBits || "Saved entry")}</span>
+              <span class="history-snippet">${escapeHTML(snippet)}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      historyList.querySelectorAll("[data-history-date]").forEach((button) => {
+        button.addEventListener("click", () => {
+          selectedHistoryDate = button.dataset.historyDate;
+          renderHistory();
+          renderHistoryDetail(selectedHistoryDate);
+        });
+      });
+
+      if (selectedHistoryDate && pastEntries.some((entry) => entry.date === selectedHistoryDate)) {
+        renderHistoryDetail(selectedHistoryDate);
+      } else {
+        historyDetail.hidden = true;
+      }
+    }
+
+    function renderHistoryDetail(date) {
+      const entry = allEntries.find((item) => item.date === date);
+      if (!entry) {
+        historyDetail.hidden = true;
+        return;
+      }
+
+      historyDetail.hidden = false;
+      historyDetail.innerHTML = `
+        <h3>${formatLongDate(entry.date)}</h3>
+        ${readRow(readLabels.physical, scoreText(entry.physical))}
+        ${readRow(readLabels.spirit, scoreText(entry.spirit))}
+        ${readRow(readLabels.highlight, textBlock(entry.highlight))}
+        ${readRow(readLabels.challenge, textBlock(entry.challenge))}
+        ${readRow(readLabels.emotions, textBlock(entry.emotions))}
+        ${readRow(readLabels.messages, textBlock(entry.messages))}
+        ${readRow(readLabels.kindActs, textBlock(entry.kindActs))}
+        ${readRow(readLabels.accomplishment, textBlock(entry.accomplishment))}
+        ${readRow(readLabels.goals, textBlock(entry.goals))}
+        ${readRow(readLabels.motto, textBlock(entry.motto))}
+        ${readRow(readLabels.gratitude, textBlock(entry.gratitude))}
+      `;
+    }
+
+    function renderChart() {
+      const scoredEntries = allEntries.filter((entry) => entry.physical || entry.spirit);
+
+      if (scoredEntries.length === 0) {
+        chartWrap.innerHTML = `<p class="empty">Scores will draw a gentle line here after a few days. No score is ever required.</p>`;
+        return;
+      }
+
+      const width = 680;
+      const height = 300;
+      const padX = 50;
+      const padTop = 24;
+      const padBottom = 54;
+      const innerW = width - padX * 2;
+      const innerH = height - padTop - padBottom;
+      const xFor = (index) => padX + (scoredEntries.length === 1 ? innerW / 2 : (index / (scoredEntries.length - 1)) * innerW);
+      const yFor = (score) => padTop + (10 - score) / 9 * innerH;
+
+      const physicalPath = pathForScore(scoredEntries, "physical", xFor, yFor);
+      const spiritPath = pathForScore(scoredEntries, "spirit", xFor, yFor);
+      const labels = scoredEntries.map((entry, index) => {
+        const show = scoredEntries.length <= 6 || index === 0 || index === scoredEntries.length - 1 || index % Math.ceil(scoredEntries.length / 4) === 0;
+        if (!show) return "";
+        return `<text x="${xFor(index)}" y="${height - 18}" text-anchor="middle" fill="#657083" font-size="15">${shortDate(entry.date)}</text>`;
+      }).join("");
+
+      chartWrap.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Line chart of physical and spirit scores over time">
+          <rect x="0" y="0" width="${width}" height="${height}" rx="8" fill="#fffdf9"/>
+          ${[1, 5, 10].map((tick) => `
+            <line x1="${padX}" x2="${width - padX}" y1="${yFor(tick)}" y2="${yFor(tick)}" stroke="#eadfd3" stroke-dasharray="4 6"/>
+            <text x="18" y="${yFor(tick) + 5}" fill="#657083" font-size="15">${tick}</text>
+          `).join("")}
+          <path d="${physicalPath}" fill="none" stroke="#df907d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="${spiritPath}" fill="none" stroke="#71855c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${pointsForScore(scoredEntries, "physical", xFor, yFor, "#df907d")}
+          ${pointsForScore(scoredEntries, "spirit", xFor, yFor, "#71855c")}
+          ${labels}
+        </svg>
+      `;
+    }
+
+    function pathForScore(entries, field, xFor, yFor) {
+      let started = false;
+      return entries.map((entry, index) => {
+        const score = normalizeScore(entry[field]);
+        if (!score) return "";
+        const command = started ? "L" : "M";
+        started = true;
+        return `${command}${xFor(index).toFixed(1)} ${yFor(score).toFixed(1)}`;
+      }).filter(Boolean).join(" ");
+    }
+
+    function pointsForScore(entries, field, xFor, yFor, color) {
+      return entries.map((entry, index) => {
+        const score = normalizeScore(entry[field]);
+        if (!score) return "";
+        return `<circle cx="${xFor(index)}" cy="${yFor(score)}" r="7" fill="#fffdf9" stroke="${color}" stroke-width="4"/>`;
+      }).join("");
+    }
+
+    async function exportAllEntries({ automatic }) {
+      const entries = await getAllEntries();
+      const payload = {
+        app: "Gentle Days Journal",
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        entries: entries.sort((a, b) => a.date.localeCompare(b.date))
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `gentle-days-journal-backup-${localDateString()}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (automatic) {
+        showToast("A weekly journal backup was started for you.");
+      } else {
+        showToast("Backup downloaded. Keep that file somewhere safe.");
+      }
+    }
+
+    async function importBackupFile(file) {
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const incoming = Array.isArray(parsed) ? parsed : parsed.entries;
+
+        if (!Array.isArray(incoming)) {
+          throw new Error("Backup file did not contain an entries list.");
+        }
+
+        const cleaned = incoming.map(normalizeImportedEntry).filter(Boolean);
+        if (cleaned.length === 0) {
+          showToast("No journal entries were found in that file.");
+          return;
+        }
+
+        const existingEntries = await getAllEntries();
+        const existingDates = new Set(existingEntries.map((entry) => entry.date));
+        const newEntries = cleaned.filter((entry) => !existingDates.has(entry.date));
+        const conflicts = cleaned.length - newEntries.length;
+
+        const message = [
+          `This backup has ${cleaned.length} journal day${cleaned.length === 1 ? "" : "s"}.`,
+          `It will add ${newEntries.length} new day${newEntries.length === 1 ? "" : "s"} to this app.`,
+          conflicts
+            ? `${conflicts} day${conflicts === 1 ? "" : "s"} already exist here and will be kept exactly as they are. They will not be overwritten.`
+            : "Nothing already in this app will be deleted or overwritten.",
+          "Continue with this safe merge?"
+        ].join("\n\n");
+
+        if (!window.confirm(message)) {
+          showToast("Import canceled. Nothing changed.");
+          return;
+        }
+
+        for (const entry of newEntries) {
+          await putEntry({
+            ...entry,
+            importedAt: new Date().toISOString()
+          });
+        }
+
+        currentEntry = await getEntry(todayDate) || currentEntry;
+        hydrateForm(currentEntry);
+        await refreshAllViews();
+        showToast(`Import complete. Added ${newEntries.length} day${newEntries.length === 1 ? "" : "s"}.`);
+      } catch (error) {
+        console.error(error);
+        showToast("That file could not be imported. Please choose a journal backup JSON file.");
+      }
+    }
+
+    async function maybeRunWeeklyBackup() {
+      const entries = await getAllEntries();
+      if (entries.length === 0) return;
+
+      const lastBackup = await getMeta("lastAutoBackupAt");
+      const lastTime = lastBackup ? Date.parse(lastBackup) : 0;
+      if (lastTime && Date.now() - lastTime < AUTO_BACKUP_MS) return;
+
+      await setMeta("lastAutoBackupAt", new Date().toISOString());
+      setTimeout(() => {
+        exportAllEntries({ automatic: true });
+      }, 2400);
+    }
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          if (!database.objectStoreNames.contains(ENTRY_STORE)) {
+            database.createObjectStore(ENTRY_STORE, { keyPath: "date" });
+          }
+          if (!database.objectStoreNames.contains(META_STORE)) {
+            database.createObjectStore(META_STORE);
+          }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function getEntry(date) {
+      return storeRequest(ENTRY_STORE, "readonly", (store) => store.get(date));
+    }
+
+    function getAllEntries() {
+      return storeRequest(ENTRY_STORE, "readonly", (store) => store.getAll());
+    }
+
+    function putEntry(entry) {
+      return storeRequest(ENTRY_STORE, "readwrite", (store) => store.put(entry));
+    }
+
+    function getMeta(key) {
+      return storeRequest(META_STORE, "readonly", (store) => store.get(key));
+    }
+
+    function setMeta(key, value) {
+      return storeRequest(META_STORE, "readwrite", (store) => store.put(value, key));
+    }
+
+    function storeRequest(storeName, mode, operation) {
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(storeName, mode);
+        const request = operation(transaction.objectStore(storeName));
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+        transaction.onerror = () => reject(transaction.error);
+      });
+    }
+
+    function blankEntry(date) {
+      return {
+        date,
+        physical: null,
+        spirit: null,
+        highlight: "",
+        challenge: "",
+        emotions: "",
+        messages: "",
+        kindActs: "",
+        accomplishment: "",
+        goals: "",
+        motto: "",
+        gratitude: "",
+        createdAt: "",
+        updatedAt: ""
+      };
+    }
+
+    function normalizeImportedEntry(entry) {
+      if (!entry || typeof entry !== "object" || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date || "")) {
+        return null;
+      }
+      const normalized = blankEntry(entry.date);
+      normalized.physical = normalizeScore(entry.physical);
+      normalized.spirit = normalizeScore(entry.spirit);
+      textFields.forEach((field) => {
+        normalized[field] = typeof entry[field] === "string" ? entry[field] : "";
+      });
+      normalized.createdAt = typeof entry.createdAt === "string" ? entry.createdAt : "";
+      normalized.updatedAt = typeof entry.updatedAt === "string" ? entry.updatedAt : "";
+      return normalized;
+    }
+
+    function normalizeScore(value) {
+      const number = Number(value);
+      if (!Number.isInteger(number) || number < 1 || number > 10) {
+        return null;
+      }
+      return number;
+    }
+
+    function hasAnyContent(entry) {
+      return Boolean(
+        normalizeScore(entry.physical) ||
+        normalizeScore(entry.spirit) ||
+        textFields.some((field) => (entry[field] || "").trim())
+      );
+    }
+
+    function firstFilledText(entry) {
+      const found = textFields.map((field) => (entry[field] || "").trim()).find(Boolean);
+      return found ? found.replace(/\s+/g, " ").slice(0, 110) : "";
+    }
+
+    function readRow(label, value) {
+      return `
+        <div class="read-row">
+          <p class="read-label">${escapeHTML(label)}</p>
+          <p class="read-value">${value}</p>
+        </div>
+      `;
+    }
+
+    function textBlock(value) {
+      const clean = (value || "").trim();
+      if (!clean) return `<span class="empty">Left blank, and that is okay.</span>`;
+      return escapeHTML(clean).replace(/\n/g, "<br>");
+    }
+
+    function scoreText(value) {
+      const score = normalizeScore(value);
+      return score ? `${score} / 10` : `<span class="empty">Left blank, and that is okay.</span>`;
+    }
+
+    function setHeaderForToday() {
+      todayLabel.textContent = `Today - ${formatLongDate(todayDate)}`;
+      const seed = todayDate.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+      welcomeLine.textContent = welcomeLines[seed % welcomeLines.length];
+    }
+
+    function localDateString(date = new Date()) {
+      const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function formatLongDate(dateString) {
+      const [year, month, day] = dateString.split("-").map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+    }
+
+    function shortDate(dateString) {
+      const [year, month, day] = dateString.split("-").map(Number);
+      return new Date(year, month - 1, day).toLocaleDateString(undefined, {
+        month: "numeric",
+        day: "numeric"
+      });
+    }
+
+    function timeOnly(date) {
+      return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      toast.textContent = message;
+      toast.classList.add("show");
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 4200);
+    }
+
+    function registerServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const registration = await navigator.serviceWorker.register("./service-worker.js");
+          registration.update();
+
+          if (registration.waiting) {
+            registration.waiting.postMessage({ type: "SKIP_WAITING" });
+          }
+
+          registration.addEventListener("updatefound", () => {
+            const worker = registration.installing;
+            if (!worker) return;
+            worker.addEventListener("statechange", () => {
+              if (worker.state === "installed" && navigator.serviceWorker.controller) {
+                worker.postMessage({ type: "SKIP_WAITING" });
+              }
+            });
+          });
+        } catch (error) {
+          console.warn("Service worker registration failed", error);
+        }
+      });
+    }
+  </script>
+</body>
+</html>

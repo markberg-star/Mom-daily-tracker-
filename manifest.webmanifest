@@ -1,0 +1,19 @@
+{
+  "name": "Gentle Days Journal",
+  "short_name": "Gentle Days",
+  "description": "A gentle private daily journal for noticing feelings, moments, gratitude, and small good stretches.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8f2",
+  "theme_color": "#71855c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

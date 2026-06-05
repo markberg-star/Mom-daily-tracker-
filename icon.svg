@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Gentle Days Journal icon">
+  <rect width="512" height="512" rx="96" fill="#fff8f2"/>
+  <circle cx="256" cy="256" r="196" fill="#edf5ef"/>
+  <path d="M250 394c-26-92-9-185 76-276" fill="none" stroke="#71855c" stroke-width="18" stroke-linecap="round"/>
+  <path d="M322 130c-44-25-82-30-120-14 25 41 62 58 111 43" fill="#fbe7dd" stroke="#df907d" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M297 214c-54-11-96 0-126 34 44 24 86 18 123-18" fill="#ffffff" stroke="#71855c" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M280 300c-48-18-89-16-122 5 30 34 70 44 116 17" fill="#f0ebf8" stroke="#8a78aa" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M164 362c24-18 52-28 83-31" fill="none" stroke="#5d8196" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="180" cy="154" r="18" fill="#f2cf88"/>
+  <circle cx="361" cy="333" r="14" fill="#df907d"/>
+</svg>
